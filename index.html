@@ -178,9 +178,28 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #0040c1;
         }
+
+        /* Animación de pulso para el ícono de música cuando suena */
+        @keyframes musicPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .music-playing-icon {
+            display: inline-block;
+            animation: musicPulse 0.8s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="bg-grid-pattern relative min-h-screen w-full flex flex-col items-center justify-center overflow-x-hidden">
+
+    <!-- Elemento de audio apuntando a MUSICADEFONDO.MP3 -->
+    <audio id="bg-music" src="MUSICADEFONDO.MP3" loop preload="auto"></audio>
+
+    <!-- Botón flotante para reproducir / pausar la canción -->
+    <button id="music-btn" aria-label="Reproducir o pausar música" class="fixed top-4 right-4 z-50 pixel-font text-xs sm:text-sm bg-white/95 hover:bg-blue-50 active:translate-y-0.5 text-neutral-900 font-bold px-3.5 py-2.5 rounded-xl border-2 border-neutral-900 shadow-[4px_4px_0px_#0055ff] transition-all cursor-pointer flex items-center gap-2">
+        <span id="music-icon">♪</span>
+        <span id="music-label">PLAY MÚSICA</span>
+    </button>
 
     <!-- Capa de fondo fija con tipografía gigante "GOAT AMBAR" en azul -->
     <div id="background-poster" class="fixed inset-0 flex flex-col items-center justify-center z-0 overflow-hidden px-2 transition-opacity duration-500">
@@ -290,12 +309,41 @@
 
     <script>
         /**
+         * CONTROL DE MÚSICA DE FONDO (MUSICADEFONDO.MP3)
+         */
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        const musicIcon = document.getElementById('music-icon');
+        const musicLabel = document.getElementById('music-label');
+        let isMusicPlaying = false;
+
+        function toggleMusic() {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                isMusicPlaying = false;
+                musicIcon.textContent = '♪';
+                musicIcon.classList.remove('music-playing-icon');
+                musicLabel.textContent = 'PLAY MÚSICA';
+                musicBtn.classList.remove('bg-[#0055ff]', 'text-white');
+                musicBtn.classList.add('bg-white/95', 'text-neutral-900');
+            } else {
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicIcon.textContent = '❚❚';
+                    musicIcon.classList.add('music-playing-icon');
+                    musicLabel.textContent = 'PAUSAR';
+                    musicBtn.classList.remove('bg-white/95', 'text-neutral-900');
+                    musicBtn.classList.add('bg-[#0055ff]', 'text-white');
+                }).catch((err) => {
+                    console.warn('No se pudo reproducir MUSICADEFONDO.MP3:', err);
+                });
+            }
+        }
+
+        musicBtn.addEventListener('click', toggleMusic);
+
+        /**
          * MATRIZ DEL CORAZÓN PIXEL-ART (13 columnas x 11 filas)
-         * Basada fielmente en la imagen de referencia 2:
-         * 0 = Transparente
-         * 1 = Borde negro (#1a1a1a)
-         * 2 = Relleno rojo brillante (#ff1a1a)
-         * 3 = Brillo blanco en forma de L (#ffffff)
          */
         const HEART_MATRIX = [
             [0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0],
@@ -319,18 +367,14 @@
 
         /**
          * GRIETAS PROGRESIVAS POR NIVEL DE GOLPE (1 a 4)
-         * Cada entrada define coordenadas [x, y] y el color de la grieta/fractura
-         * para simular que el corazón pixel-art se va partiendo cada vez más.
          */
         const CRACK_STAGES = {
             1: [
-                // Grieta inicial desde la hendidura superior central
                 { x: 6, y: 3, color: '#1a1a1a' },
                 { x: 5, y: 4, color: '#1a1a1a' },
                 { x: 6, y: 4, color: '#8a0000' }
             ],
             2: [
-                // La grieta baja por el centro y aparece otra por el costado derecho
                 { x: 6, y: 5, color: '#1a1a1a' },
                 { x: 7, y: 6, color: '#1a1a1a' },
                 { x: 10, y: 3, color: '#1a1a1a' },
@@ -338,7 +382,6 @@
                 { x: 5, y: 3, color: '#8a0000' }
             ],
             3: [
-                // Grietas profundas ramificadas y huecos blancos donde se empieza a separar
                 { x: 6, y: 6, color: '#ffffff' },
                 { x: 6, y: 7, color: '#1a1a1a' },
                 { x: 5, y: 7, color: '#1a1a1a' },
@@ -348,7 +391,6 @@
                 { x: 5, y: 4, color: '#ffffff' }
             ],
             4: [
-                // Casi partido en dos: fracturas anchas negras y blancas atravesando todo el corazón
                 { x: 6, y: 2, color: '#ffffff' },
                 { x: 6, y: 3, color: '#ffffff' },
                 { x: 6, y: 5, color: '#ffffff' },
@@ -387,7 +429,7 @@
         const backgroundPoster = document.getElementById('background-poster');
         const resetBtn = document.getElementById('reset-btn');
 
-        // Sistema de audio retro 8-bit con Web Audio API (sin archivos externos)
+        // Sistema de audio retro 8-bit con Web Audio API
         let audioCtx = null;
 
         function initAudio() {
@@ -411,10 +453,7 @@
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
 
-                // Onda cuadrada clásica de consola 8-bit
                 osc.type = 'square';
-
-                // Cada golpe suena un poco más agudo/tenso
                 const baseFreq = 160 + (level * 45);
                 osc.frequency.setValueAtTime(baseFreq, now);
                 osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
@@ -427,9 +466,7 @@
 
                 osc.start(now);
                 osc.stop(now + 0.15);
-            } catch (e) {
-                // Ignorar errores si el navegador bloquea el audio
-            }
+            } catch (e) {}
         }
 
         function playRetroShatterSound() {
@@ -439,7 +476,6 @@
 
                 const now = audioCtx.currentTime;
 
-                // 1. Ruido blanco retro de explosión
                 const bufferSize = audioCtx.sampleRate * 0.45;
                 const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
                 const data = buffer.getChannelData(0);
@@ -465,8 +501,7 @@
 
                 noise.start(now);
 
-                // 2. Melodía ascendente mágica al abrirse la carta
-                const notes = [523.25, 659.25, 783.99, 1046.50]; // Do5, Mi5, Sol5, Do6
+                const notes = [523.25, 659.25, 783.99, 1046.50];
                 notes.forEach((freq, idx) => {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
@@ -482,12 +517,9 @@
                     osc.start(startTime);
                     osc.stop(startTime + 0.35);
                 });
-            } catch (e) {
-                // Ignorar errores de audio
-            }
+            } catch (e) {}
         }
 
-        // Renderiza el corazón pixel-art base en el SVG
         function renderBaseHeart() {
             heartBaseLayer.innerHTML = '';
             for (let y = 0; y < HEART_MATRIX.length; y++) {
@@ -497,7 +529,6 @@
                         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
                         rect.setAttribute('x', x);
                         rect.setAttribute('y', y);
-                        // +0.03 evita micro-líneas blancas entre píxeles en algunos navegadores
                         rect.setAttribute('width', '1.03');
                         rect.setAttribute('height', '1.03');
                         rect.setAttribute('fill', COLORS[val]);
@@ -507,7 +538,6 @@
             }
         }
 
-        // Actualiza las grietas dibujadas encima del corazón según el nivel
         function renderCracks(stage) {
             if (stage === 0) {
                 heartCracksLayer.innerHTML = '';
@@ -525,7 +555,6 @@
             });
         }
 
-        // Sistema de partículas en Canvas para fragmentos de píxeles volando
         const canvas = document.getElementById('particles-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -545,7 +574,6 @@
             const pixelSize = Math.max(8, Math.floor(rect.width / 13));
 
             if (isExplosion) {
-                // Explotar TODOS los píxeles reales del corazón desde su posición exacta
                 for (let y = 0; y < HEART_MATRIX.length; y++) {
                     for (let x = 0; x < HEART_MATRIX[y].length; x++) {
                         const val = HEART_MATRIX[y][x];
@@ -572,7 +600,6 @@
                     }
                 }
             } else {
-                // Saltan pequeñas chispas de píxeles rojos y negros al golpearlo
                 const palette = ['#ff1a1a', '#ff1a1a', '#1a1a1a', '#ffffff'];
                 for (let i = 0; i < count; i++) {
                     const angle = Math.random() * Math.PI * 2;
@@ -630,45 +657,37 @@
             }
         }
 
-        // Manejo de los clics/toques en el corazón
         function handleHeartTap() {
             if (isBroken) return;
 
             clickCount++;
 
-            // Actualizar puntos de vida visuales
             if (clickCount <= MAX_CLICKS && hitDots[MAX_CLICKS - clickCount]) {
                 hitDots[MAX_CLICKS - clickCount].classList.remove('bg-red-500');
                 hitDots[MAX_CLICKS - clickCount].classList.add('bg-neutral-200');
             }
 
             if (clickCount < MAX_CLICKS) {
-                // Golpes 1 al 4: grietas, sonido 8-bit, partículas y sacudida
                 playRetroHitSound(clickCount);
                 renderCracks(clickCount);
                 spawnHitParticles(clickCount * 5, false);
 
-                // Actualizar texto indicador
                 promptText.textContent = MESSAGES_BY_HIT[clickCount];
 
-                // Reiniciar animación de sacudida
                 heartWrapper.classList.remove('heart-idle', 'shake-1', 'shake-2', 'shake-3', 'shake-4');
-                void heartWrapper.offsetWidth; // Forzar reflow para reiniciar animación CSS
+                void heartWrapper.offsetWidth;
                 heartWrapper.classList.add(`shake-${clickCount}`);
 
             } else if (clickCount === MAX_CLICKS) {
-                // Golpe 5: ¡Se rompe por completo y aparece la carta!
                 isBroken = true;
                 playRetroShatterSound();
                 spawnHitParticles(0, true);
 
-                // Ocultar el corazón y mostrar la carta suavemente
                 heartStage.style.opacity = '0';
                 heartStage.style.transform = 'scale(0.9)';
 
                 setTimeout(() => {
                     heartStage.classList.add('hidden');
-                    // Atenuar ligeramente el fondo GOAT AMBAR para que la carta se lea comodísima
                     backgroundPoster.style.opacity = '0.22';
                     letterStage.classList.remove('hidden');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -676,12 +695,10 @@
             }
         }
 
-        // Reiniciar experiencia para volver a romper el corazón
         function resetHeartExperience() {
             clickCount = 0;
             isBroken = false;
 
-            // Restaurar grietas y puntos de vida
             renderCracks(0);
             for (let i = 0; i < hitDots.length; i++) {
                 hitDots[i].classList.remove('bg-neutral-200');
@@ -689,12 +706,10 @@
             }
             promptText.textContent = MESSAGES_BY_HIT[0];
 
-            // Restaurar visibilidad del corazón y fondo
             letterStage.classList.add('hidden');
             backgroundPoster.style.opacity = '1';
             heartStage.classList.remove('hidden');
             
-            // Pequeño timeout para que la transición de opacidad sea fluida
             requestAnimationFrame(() => {
                 heartStage.style.opacity = '1';
                 heartStage.style.transform = 'scale(1)';
@@ -703,12 +718,13 @@
             });
         }
 
-        // Eventos
         heartWrapper.addEventListener('click', handleHeartTap);
         resetBtn.addEventListener('click', resetHeartExperience);
 
-        // Inicializar corazón al cargar
         renderBaseHeart();
+    </script>
+</body>
+</html>
     </script>
 </body>
 </html>
