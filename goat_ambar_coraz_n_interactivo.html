@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOAT AMBAR</title>
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes de Google: Anton para el estilo póster condensado gigante, Silkscreen para detalles pixel-art y Plus Jakarta Sans para la carta -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos base y variables */
+        :root {
+            --bg-color: #ffffff;
+            --goat-blue: #0055ff;
+            --heart-red: #ff1a1a;
+            --heart-border: #1a1a1a;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: var(--bg-color);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Textura sutil de cuadrícula/papel para el fondo blanco */
+        .bg-grid-pattern {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(to right, rgba(0, 85, 255, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 85, 255, 0.045) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Tipografía gigante estilo póster inspirada en la imagen 1 */
+        .poster-typography {
+            font-family: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+            color: var(--goat-blue);
+            line-height: 0.86;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* Escala responsiva masiva para GOAT AMBAR */
+        .poster-word-goat {
+            font-size: clamp(7.5rem, 32vw, 24rem);
+            display: block;
+        }
+
+        .poster-word-ambar {
+            font-size: clamp(5.8rem, 25.5vw, 19.5rem);
+            display: block;
+            margin-top: 0.04em;
+        }
+
+        /* Fuente estilo 8-bit para indicadores */
+        .pixel-font {
+            font-family: 'Silkscreen', monospace;
+        }
+
+        /* Animación de latido suave cuando el corazón está en reposo */
+        @keyframes pixelFloat {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-8px) scale(1.03);
+            }
+        }
+
+        .heart-idle {
+            animation: pixelFloat 2.4s ease-in-out infinite;
+        }
+
+        /* Animaciones de sacudida progresiva según el nivel de daño */
+        @keyframes shakeLight {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-6px, 3px) rotate(-2deg); }
+            40% { transform: translate(6px, -3px) rotate(2deg); }
+            60% { transform: translate(-4px, -2px) rotate(-1deg); }
+            80% { transform: translate(4px, 2px) rotate(1deg); }
+        }
+
+        @keyframes shakeMedium {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            15% { transform: translate(-11px, 5px) rotate(-4deg) scale(0.96); }
+            30% { transform: translate(11px, -5px) rotate(4deg) scale(1.04); }
+            45% { transform: translate(-9px, -4px) rotate(-3deg); }
+            60% { transform: translate(9px, 4px) rotate(3deg); }
+            75% { transform: translate(-5px, 2px) rotate(-1.5deg); }
+        }
+
+        @keyframes shakeHeavy {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-16px, 8px) rotate(-6deg) scale(0.92); }
+            25% { transform: translate(16px, -8px) rotate(6deg) scale(1.06); }
+            40% { transform: translate(-14px, -6px) rotate(-5deg); }
+            55% { transform: translate(14px, 6px) rotate(5deg); }
+            70% { transform: translate(-10px, 4px) rotate(-3deg); }
+            85% { transform: translate(8px, -3px) rotate(2deg); }
+        }
+
+        .shake-1 { animation: shakeLight 0.35s cubic-bezier(.36,.07,.19,.97) both; }
+        .shake-2 { animation: shakeLight 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        .shake-3 { animation: shakeMedium 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+        .shake-4 { animation: shakeHeavy 0.55s cubic-bezier(.36,.07,.19,.97) both; }
+
+        /* Contenedor del SVG del corazón */
+        #heart-svg {
+            shape-rendering: crispEdges;
+            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.22));
+            transition: transform 0.15s ease;
+        }
+
+        #heart-wrapper:active #heart-svg {
+            transform: scale(0.94);
+        }
+
+        /* Aparición suave de la carta */
+        @keyframes letterReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.94);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .letter-appear {
+            animation: letterReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Borde estilo pixel-art para la tarjeta de la carta */
+        .pixel-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(8px);
+            border: 4px solid #1a1a1a;
+            box-shadow: 
+                8px 8px 0px #0055ff,
+                0 20px 50px rgba(0, 0, 0, 0.18);
+        }
+
+        /* Permitir seleccionar texto dentro de la carta */
+        .selectable-text {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* Barra de desplazamiento personalizada para la carta */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #0055ff;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #0040c1;
+        }
+    </style>
+</head>
+<body class="bg-grid-pattern relative min-h-screen w-full flex flex-col items-center justify-center overflow-x-hidden">
+
+    <!-- Capa de fondo fija con tipografía gigante "GOAT AMBAR" en azul -->
+    <div id="background-poster" class="fixed inset-0 flex flex-col items-center justify-center z-0 overflow-hidden px-2 transition-opacity duration-500">
+        <div class="poster-typography select-none">
+            <span class="poster-word-goat">GOAT</span>
+            <span class="poster-word-ambar">AMBAR</span>
+        </div>
+    </div>
+
+    <!-- Canvas para partículas de píxeles al golpear y explotar el corazón -->
+    <canvas id="particles-canvas" class="fixed inset-0 pointer-events-none z-20"></canvas>
+
+    <!-- Escena 1: Corazón Pixel-Art Interactivo -->
+    <main id="heart-stage" class="relative z-10 flex flex-col items-center justify-center min-h-screen w-full px-4 py-8 transition-all duration-500">
+        
+        <!-- Contenedor clicable del corazón -->
+        <button id="heart-wrapper" aria-label="Tocar corazón" class="relative cursor-pointer focus:outline-none group p-4 heart-idle">
+            <!-- El SVG 13x11 exacto de la imagen de referencia 2 se renderiza dinámicamente con JS -->
+            <svg id="heart-svg" viewBox="0 0 13 11" class="w-56 h-48 sm:w-72 sm:h-60 md:w-80 md:h-68">
+                <g id="heart-base-layer"></g>
+                <g id="heart-cracks-layer"></g>
+            </svg>
+        </button>
+
+        <!-- Indicador de toques e instrucción -->
+        <div id="prompt-badge" class="mt-4 bg-white/95 border-2 border-neutral-900 px-4 py-2 rounded-xl shadow-[4px_4px_0px_#0055ff] flex flex-col items-center gap-1 transition-all duration-200">
+            <span id="prompt-text" class="pixel-font text-xs sm:text-sm font-bold text-neutral-900 tracking-wide">
+                TOCÁ EL CORAZÓN (0/5)
+            </span>
+            <!-- Barra de vida / progreso de grietas -->
+            <div class="flex gap-1.5 mt-1" id="hit-dots">
+                <span class="w-3 h-3 border-2 border-neutral-900 bg-red-500 transition-colors duration-200"></span>
+                <span class="w-3 h-3 border-2 border-neutral-900 bg-red-500 transition-colors duration-200"></span>
+                <span class="w-3 h-3 border-2 border-neutral-900 bg-red-500 transition-colors duration-200"></span>
+                <span class="w-3 h-3 border-2 border-neutral-900 bg-red-500 transition-colors duration-200"></span>
+                <span class="w-3 h-3 border-2 border-neutral-900 bg-red-500 transition-colors duration-200"></span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Escena 2: La Carta (oculta inicialmente hasta romper el corazón) -->
+    <section id="letter-stage" class="hidden relative z-30 w-full max-w-2xl mx-auto px-4 py-8 sm:py-12">
+        <article class="pixel-card rounded-2xl p-6 sm:p-9 md:p-10 letter-appear">
+            
+            <!-- Encabezado decorativo de la carta -->
+            <div class="flex items-center justify-between border-b-2 border-neutral-200 pb-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <!-- Mini corazón pixel-art decorativo -->
+                    <svg viewBox="0 0 13 11" class="w-8 h-7 shrink-0" style="shape-rendering: crispEdges;">
+                        <path d="M2,0 h3 v1 h1 v1 h1 v-1 h1 v-1 h3 v1 h1 v1 h1 v3 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h-1 v-3 h1 v-1 h1 z" fill="#1a1a1a"/>
+                        <path d="M2,1 h3 v1 h1 v1 h1 v-1 h1 v-1 h3 v1 h1 v3 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h-1 v-3 h1 z" fill="#ff1a1a"/>
+                        <path d="M2,2 h2 v1 h-1 v1 h-1 z" fill="#ffffff"/>
+                    </svg>
+                    <div>
+                        <span class="pixel-font text-xs uppercase tracking-wider text-[#0055ff] font-bold block">PARA LA GOAT</span>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-neutral-900 leading-tight">CARTA PARA AMBAR</h1>
+                    </div>
+                </div>
+                <span class="pixel-font text-xs bg-blue-50 text-[#0055ff] border border-[#0055ff] px-2.5 py-1 rounded-md font-bold">
+                    5/5 ♥
+                </span>
+            </div>
+
+            <!-- Cuerpo de la carta con todo el texto exacto solicitado -->
+            <div class="selectable-text space-y-5 text-neutral-800 text-[15px] sm:text-base leading-relaxed font-normal max-h-[65vh] overflow-y-auto pr-2 custom-scrollbar">
+                <p>
+                    HOLA AMBAR, se que esto no es algo taan, no see bueno podria decirse (?, pero te queria decir toditito lo que tengo para decirte. te queria decir que desde el principio no pense que fueras alguien super ultra mega importantetetete para mi y pense que siquiera ibas a ser mi amiga, porque eras muysupercool (poresotegritesi), cosa que sii paso, porque terminaste siendo una de las personas que mas aprecio en mi vida, siiii. Y las pocas veces que te vi eras super ultra mega cool y hermosa y preciosa y beautiful y linda yyyyyyaaaaaaaaaaaaaa. y aunque al principio no me imaginaba que ibamos a terminar teniendo este tipo de relacion, me alegra muchisimo que las cosas hayan terminado siendo asi, porque sinceramente no cambiaria nadita de eso
+                </p>
+
+                <p>
+                    aunqee a veces "peleemos", sabes que siempre te voy a querer (obviamente mas que vos me queres a mi, hihihihuhohoh), ya diga otra cosa contraria o no. poqe por mas que tengamos nuestras pequeñas discusiones o que a veces no estemos de acuerdo en algunas cosas, eso no cambia absolutamente nada de lo que pienso de vos ni lo mucho que te aprecio. n.o porque tengamos un dia medio raro voy a dejar de considerarte alguien importante para mi, ni muchisimo menos :33 
+                </p>
+
+                <p>
+                    por ti haria 500000 mil cosas y probaria 500 comidas que no me gustan, me compraria cosas y te compraria cosas (eso si, tengo plata...), iria a cualquier lado.  yno lo digo solamente por decir, porque de verdad me gustaria poder compartir muchisimas mas cosas con vos, desde las mas simples hasta las mas tontitas que se nos puedan ocurrir. haria un monton de cosas solamente para verte feliz o para sacarte aunque sea una pequeña sonrisa :PPP
+                </p>
+
+                <p>
+                    Me encanta tu forma de demostrar cariño. talves  para algunos sos, ns, super ruda o lo que sea, pero ¿a quien le importa lo que los otros piensen de vos? tnes una forma de ser re nosaenkawsfnke especial. Para mi sos alguien que con 3 charlas seguidas ya podes llegar a apreciar facilmente y que con su presencia le podes alegrar el dia a cualquier persona, o va, eso en mi parte, jehihihihuhohoho. aunke a veces tal vez no te llegues a dar cuenta, siempre tenes una forma de destacar diferente al resto, y no lo digo por apariencia, sino de personalidad. hay algo en tu forma de ser que hace que seas alguien facil de recordar y de apreciar, incluso con esas pequeñas cosas que capaz para vos no significan demasiado, pero que para otras personas pueden significar muchisimo.
+                </p>
+
+                <p>
+                    vss significas ultra mega demasiado para mi. Cada vez que te veo me dan ganas de saludarte, hablarte, regalarte cosas y no seeeeaaa. A veces incluso me quedo pensando en cosas que podria contarte o mostrarte cuando te vea, o en alguna boludez que seguramente te haria reir. Sos una persona super copada, aunque puede ser que ya lo haya dicho en todo este texto, no me cansaria de repetirlo 500 veces mas, a vos y a cualquier persona que me pregunte por vos y me diga que pienso de vos. Porque realmente tengo muchisimas cosas buenas para decir de vos y siento que ni escribiendo un texto de 500 paginas llegaria a expresar todo lo que te aprecio...
+                </p>
+
+                <p>
+                    Aunque no se note, sos alguien que si llega a amar mucho de distintas formas, eso si, como cualquiera. Y espero que nunca pienses que tus formas de demostrar cariño pasan asi nomas, porque aunque a veces no te lo diga directamente, hay muchisimas cosas tuyas que aprecio y que me hacen tenerte tanto cariño. No tenes que cambiar tu forma de ser para caerle bien a alguien ni intentar encajar en lo que los demas esperan de vos. Nunca dejes de ser asi, porque esa es tu chispa y sin tu chispa no serias vos. {AHHAHAHAHA BUENISIMA ESA}. porque esa cosa y TODAS LAS OTRAS COSAS QUE DIJE te hacen ser quien sos vos ahora y nunca quisiera que perdieras ninguna de esas partes que te hacen tan especial.
+                </p>
+
+                <p class="font-medium text-neutral-900">
+                    ybueno, creo que ya escribi demasiado, aunque sinceramente podria seguir otras 500 horas hablando de lo mucho que te aprecio y de todas las cosas que pienso de vos. Espero que sepas que tenes a alguien que te quiere muchisimo y que esta agradecido de haberte conocido, porque entre tantas personas terminaste siendo vos una de esas que llegaron a significar tanto para mi. TE QUIERO MUCHISIMO, AMBRITAA !! :333
+                </p>
+
+                <div class="bg-blue-50/90 border-2 border-[#0055ff] rounded-xl p-4 text-[#0055ff] font-semibold">
+                    FELIZ NAVIDAS Y AÑO NUEVO ( te lo digo aca pq no tengo el dia 31 en el calendario de adviento upsi}
+                </div>
+            </div>
+
+            <!-- Botón de reinicio al pie de la carta -->
+            <div class="mt-7 pt-5 border-t-2 border-neutral-200 flex justify-center">
+                <button id="reset-btn" class="pixel-font text-xs sm:text-sm bg-[#0055ff] hover:bg-blue-700 active:translate-y-0.5 text-white font-bold px-5 py-3 rounded-xl border-2 border-neutral-900 shadow-[4px_4px_0px_#1a1a1a] transition-all cursor-pointer flex items-center gap-2">
+                    <span>↻</span> VOLVER A ARMAR EL CORAZÓN
+                </button>
+            </div>
+        </article>
+    </section>
+
+    <script>
+        /**
+         * MATRIZ DEL CORAZÓN PIXEL-ART (13 columnas x 11 filas)
+         * Basada fielmente en la imagen de referencia 2:
+         * 0 = Transparente
+         * 1 = Borde negro (#1a1a1a)
+         * 2 = Relleno rojo brillante (#ff1a1a)
+         * 3 = Brillo blanco en forma de L (#ffffff)
+         */
+        const HEART_MATRIX = [
+            [0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0],
+            [0, 1, 2, 2, 2, 1, 0, 1, 2, 2, 2, 1, 0],
+            [1, 2, 3, 3, 2, 2, 1, 2, 2, 2, 2, 2, 1],
+            [1, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+            [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+            [0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0],
+            [0, 0, 1, 2, 2, 2, 2, 2, 2, 2, 1, 0, 0],
+            [0, 0, 0, 1, 2, 2, 2, 2, 2, 1, 0, 0, 0],
+            [0, 0, 0, 0, 1, 2, 2, 2, 1, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]
+        ];
+
+        const COLORS = {
+            1: '#1a1a1a',
+            2: '#ff1a1a',
+            3: '#ffffff'
+        };
+
+        /**
+         * GRIETAS PROGRESIVAS POR NIVEL DE GOLPE (1 a 4)
+         * Cada entrada define coordenadas [x, y] y el color de la grieta/fractura
+         * para simular que el corazón pixel-art se va partiendo cada vez más.
+         */
+        const CRACK_STAGES = {
+            1: [
+                // Grieta inicial desde la hendidura superior central
+                { x: 6, y: 3, color: '#1a1a1a' },
+                { x: 5, y: 4, color: '#1a1a1a' },
+                { x: 6, y: 4, color: '#8a0000' }
+            ],
+            2: [
+                // La grieta baja por el centro y aparece otra por el costado derecho
+                { x: 6, y: 5, color: '#1a1a1a' },
+                { x: 7, y: 6, color: '#1a1a1a' },
+                { x: 10, y: 3, color: '#1a1a1a' },
+                { x: 9, y: 4, color: '#1a1a1a' },
+                { x: 5, y: 3, color: '#8a0000' }
+            ],
+            3: [
+                // Grietas profundas ramificadas y huecos blancos donde se empieza a separar
+                { x: 6, y: 6, color: '#ffffff' },
+                { x: 6, y: 7, color: '#1a1a1a' },
+                { x: 5, y: 7, color: '#1a1a1a' },
+                { x: 8, y: 4, color: '#1a1a1a' },
+                { x: 3, y: 5, color: '#1a1a1a' },
+                { x: 4, y: 5, color: '#1a1a1a' },
+                { x: 5, y: 4, color: '#ffffff' }
+            ],
+            4: [
+                // Casi partido en dos: fracturas anchas negras y blancas atravesando todo el corazón
+                { x: 6, y: 2, color: '#ffffff' },
+                { x: 6, y: 3, color: '#ffffff' },
+                { x: 6, y: 5, color: '#ffffff' },
+                { x: 6, y: 8, color: '#1a1a1a' },
+                { x: 5, y: 8, color: '#ffffff' },
+                { x: 6, y: 9, color: '#ffffff' },
+                { x: 8, y: 5, color: '#ffffff' },
+                { x: 9, y: 5, color: '#1a1a1a' },
+                { x: 4, y: 6, color: '#1a1a1a' },
+                { x: 7, y: 7, color: '#ffffff' }
+            ]
+        };
+
+        const MESSAGES_BY_HIT = [
+            "TOCÁ EL CORAZÓN (0/5)",
+            "¡UPS! SE AGRIETÓ UN POCO (1/5)",
+            "¡SE ESTÁ ROMPIENDO MÁS! (2/5)",
+            "¡CASI SE PARTE EN DOS! (3/5)",
+            "¡UN TOQUE MÁS Y EXPLOTA! (4/5)"
+        ];
+
+        // Estado del juego
+        let clickCount = 0;
+        const MAX_CLICKS = 5;
+        let isBroken = false;
+
+        // Referencias DOM
+        const heartBaseLayer = document.getElementById('heart-base-layer');
+        const heartCracksLayer = document.getElementById('heart-cracks-layer');
+        const heartWrapper = document.getElementById('heart-wrapper');
+        const heartSvg = document.getElementById('heart-svg');
+        const promptText = document.getElementById('prompt-text');
+        const hitDots = document.getElementById('hit-dots').children;
+        const heartStage = document.getElementById('heart-stage');
+        const letterStage = document.getElementById('letter-stage');
+        const backgroundPoster = document.getElementById('background-poster');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Sistema de audio retro 8-bit con Web Audio API (sin archivos externos)
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playRetroHitSound(level) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                // Onda cuadrada clásica de consola 8-bit
+                osc.type = 'square';
+
+                // Cada golpe suena un poco más agudo/tenso
+                const baseFreq = 160 + (level * 45);
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } catch (e) {
+                // Ignorar errores si el navegador bloquea el audio
+            }
+        }
+
+        function playRetroShatterSound() {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+
+                // 1. Ruido blanco retro de explosión
+                const bufferSize = audioCtx.sampleRate * 0.45;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const noiseFilter = audioCtx.createBiquadFilter();
+                noiseFilter.type = 'bandpass';
+                noiseFilter.frequency.setValueAtTime(800, now);
+                noiseFilter.frequency.exponentialRampToValueAtTime(120, now + 0.45);
+
+                const noiseGain = audioCtx.createGain();
+                noiseGain.gain.setValueAtTime(0.28, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+                noise.connect(noiseFilter);
+                noiseFilter.connect(noiseGain);
+                noiseGain.connect(audioCtx.destination);
+
+                noise.start(now);
+
+                // 2. Melodía ascendente mágica al abrirse la carta
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // Do5, Mi5, Sol5, Do6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    const startTime = now + 0.15 + (idx * 0.08);
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.16, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.35);
+                });
+            } catch (e) {
+                // Ignorar errores de audio
+            }
+        }
+
+        // Renderiza el corazón pixel-art base en el SVG
+        function renderBaseHeart() {
+            heartBaseLayer.innerHTML = '';
+            for (let y = 0; y < HEART_MATRIX.length; y++) {
+                for (let x = 0; x < HEART_MATRIX[y].length; x++) {
+                    const val = HEART_MATRIX[y][x];
+                    if (val !== 0) {
+                        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                        rect.setAttribute('x', x);
+                        rect.setAttribute('y', y);
+                        // +0.03 evita micro-líneas blancas entre píxeles en algunos navegadores
+                        rect.setAttribute('width', '1.03');
+                        rect.setAttribute('height', '1.03');
+                        rect.setAttribute('fill', COLORS[val]);
+                        heartBaseLayer.appendChild(rect);
+                    }
+                }
+            }
+        }
+
+        // Actualiza las grietas dibujadas encima del corazón según el nivel
+        function renderCracks(stage) {
+            if (stage === 0) {
+                heartCracksLayer.innerHTML = '';
+                return;
+            }
+            const cracks = CRACK_STAGES[stage] || [];
+            cracks.forEach(c => {
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', c.x);
+                rect.setAttribute('y', c.y);
+                rect.setAttribute('width', '1.03');
+                rect.setAttribute('height', '1.03');
+                rect.setAttribute('fill', c.color);
+                heartCracksLayer.appendChild(rect);
+            });
+        }
+
+        // Sistema de partículas en Canvas para fragmentos de píxeles volando
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function spawnHitParticles(count, isExplosion = false) {
+            const rect = heartSvg.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const pixelSize = Math.max(8, Math.floor(rect.width / 13));
+
+            if (isExplosion) {
+                // Explotar TODOS los píxeles reales del corazón desde su posición exacta
+                for (let y = 0; y < HEART_MATRIX.length; y++) {
+                    for (let x = 0; x < HEART_MATRIX[y].length; x++) {
+                        const val = HEART_MATRIX[y][x];
+                        if (val !== 0) {
+                            const px = rect.left + (x * (rect.width / 13));
+                            const py = rect.top + (y * (rect.height / 11));
+                            const angle = Math.atan2(py - centerY, px - centerX) + (Math.random() - 0.5) * 0.8;
+                            const speed = 4 + Math.random() * 11;
+
+                            particles.push({
+                                x: px,
+                                y: py,
+                                vx: Math.cos(angle) * speed,
+                                vy: Math.sin(angle) * speed - 4,
+                                size: pixelSize,
+                                color: COLORS[val],
+                                gravity: 0.45,
+                                alpha: 1,
+                                decay: 0.014 + Math.random() * 0.01,
+                                rotation: 0,
+                                vRot: (Math.random() - 0.5) * 0.25
+                            });
+                        }
+                    }
+                }
+            } else {
+                // Saltan pequeñas chispas de píxeles rojos y negros al golpearlo
+                const palette = ['#ff1a1a', '#ff1a1a', '#1a1a1a', '#ffffff'];
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 2.5 + Math.random() * 6;
+                    particles.push({
+                        x: centerX + (Math.random() - 0.5) * (rect.width * 0.5),
+                        y: centerY + (Math.random() - 0.5) * (rect.height * 0.5),
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 3,
+                        size: Math.max(6, pixelSize * 0.65),
+                        color: palette[Math.floor(Math.random() * palette.length)],
+                        gravity: 0.35,
+                        alpha: 1,
+                        decay: 0.025 + Math.random() * 0.015,
+                        rotation: 0,
+                        vRot: (Math.random() - 0.5) * 0.2
+                    });
+                }
+            }
+
+            if (!animationFrameId) {
+                animateParticles();
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.rotation += p.vRot;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x + p.size / 2, p.y + p.size / 2);
+                ctx.rotate(p.rotation);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+            }
+
+            if (particles.length > 0) {
+                animationFrameId = requestAnimationFrame(animateParticles);
+            } else {
+                animationFrameId = null;
+            }
+        }
+
+        // Manejo de los clics/toques en el corazón
+        function handleHeartTap() {
+            if (isBroken) return;
+
+            clickCount++;
+
+            // Actualizar puntos de vida visuales
+            if (clickCount <= MAX_CLICKS && hitDots[MAX_CLICKS - clickCount]) {
+                hitDots[MAX_CLICKS - clickCount].classList.remove('bg-red-500');
+                hitDots[MAX_CLICKS - clickCount].classList.add('bg-neutral-200');
+            }
+
+            if (clickCount < MAX_CLICKS) {
+                // Golpes 1 al 4: grietas, sonido 8-bit, partículas y sacudida
+                playRetroHitSound(clickCount);
+                renderCracks(clickCount);
+                spawnHitParticles(clickCount * 5, false);
+
+                // Actualizar texto indicador
+                promptText.textContent = MESSAGES_BY_HIT[clickCount];
+
+                // Reiniciar animación de sacudida
+                heartWrapper.classList.remove('heart-idle', 'shake-1', 'shake-2', 'shake-3', 'shake-4');
+                void heartWrapper.offsetWidth; // Forzar reflow para reiniciar animación CSS
+                heartWrapper.classList.add(`shake-${clickCount}`);
+
+            } else if (clickCount === MAX_CLICKS) {
+                // Golpe 5: ¡Se rompe por completo y aparece la carta!
+                isBroken = true;
+                playRetroShatterSound();
+                spawnHitParticles(0, true);
+
+                // Ocultar el corazón y mostrar la carta suavemente
+                heartStage.style.opacity = '0';
+                heartStage.style.transform = 'scale(0.9)';
+
+                setTimeout(() => {
+                    heartStage.classList.add('hidden');
+                    // Atenuar ligeramente el fondo GOAT AMBAR para que la carta se lea comodísima
+                    backgroundPoster.style.opacity = '0.22';
+                    letterStage.classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 420);
+            }
+        }
+
+        // Reiniciar experiencia para volver a romper el corazón
+        function resetHeartExperience() {
+            clickCount = 0;
+            isBroken = false;
+
+            // Restaurar grietas y puntos de vida
+            renderCracks(0);
+            for (let i = 0; i < hitDots.length; i++) {
+                hitDots[i].classList.remove('bg-neutral-200');
+                hitDots[i].classList.add('bg-red-500');
+            }
+            promptText.textContent = MESSAGES_BY_HIT[0];
+
+            // Restaurar visibilidad del corazón y fondo
+            letterStage.classList.add('hidden');
+            backgroundPoster.style.opacity = '1';
+            heartStage.classList.remove('hidden');
+            
+            // Pequeño timeout para que la transición de opacidad sea fluida
+            requestAnimationFrame(() => {
+                heartStage.style.opacity = '1';
+                heartStage.style.transform = 'scale(1)';
+                heartWrapper.classList.remove('shake-1', 'shake-2', 'shake-3', 'shake-4');
+                heartWrapper.classList.add('heart-idle');
+            });
+        }
+
+        // Eventos
+        heartWrapper.addEventListener('click', handleHeartTap);
+        resetBtn.addEventListener('click', resetHeartExperience);
+
+        // Inicializar corazón al cargar
+        renderBaseHeart();
+    </script>
+</body>
+</html>
